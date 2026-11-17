@@ -31,7 +31,9 @@
               <a th:href="@{/member/login}">로그인</a>
             </li>
             <li sec:authorize="isAuthenticated()">
-              <a th:href="@{/member/logout}">로그아웃</a>
+              <form th:action="@{/member/logout}" method="post">
+                <button type="submit" class="cursor-pointer">로그아웃</button>
+              </form>
             </li>
             <li sec:authorize="isAuthenticated()">
               <a th:href="@{/member/profile}">마이페이지</a>

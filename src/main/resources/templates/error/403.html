@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/default_layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>접근할 수 없음</title>
+</head>
+<body>
+    <section>
+        <h2>403 - 접근할 수 없음</h2>
+        <p>권한이 없거나 세션이 만료되었습니다. 다시 시도해주세요.</p>
+        <p><a th:href="@{/}">홈으로 이동</a></p>
+    </section>
+</body>
+</html>
