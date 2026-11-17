@@ -16,6 +16,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -61,7 +63,9 @@ public class SecurityConfig {
                 .logoutUrl("/member/logout")
                 .logoutSuccessUrl("/")
                 .permitAll()
-        ).cors(cors -> cors.configurationSource(corsConfigurationSource()));
+        ).cors(cors -> cors.configurationSource(corsConfigurationSource())
+        ).csrf(csrf -> csrf
+                    .ignoringRequestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/h2-console/**")));
 
     return http.build();
   }
