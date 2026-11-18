@@ -16,13 +16,13 @@ public class GameController {
     private final GameService gameService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/sync")
+    @PostMapping("/sync")
     public String syncFromSteamSpy() {
         gameService.syncAllFromSteamSpy();
         return "redirect:/";
     }
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/filltags")
+    @PostMapping("/filltags")
     public String filltags() {
         gameService.filltags();
         return "redirect:/";
