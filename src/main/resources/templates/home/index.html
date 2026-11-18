@@ -10,6 +10,9 @@
   <body>
     <section class="flex h-[calc(100vh-160px)] items-center justify-center">
       <h1>메인 페이지 입니다.</h1>
+      <script th:if="${adminJobMessage}" th:inline="javascript">
+        alert([[${adminJobMessage}]]);
+      </script>
     </section>
     <div>[[${param.errorMsg}]]</div>
   </body>

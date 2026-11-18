@@ -29,6 +29,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -132,5 +133,44 @@ class GameControllerTests {
 				.andExpect(status().isOk())
 				.andExpect(content().string(not(containsString("/game/sync"))))
 				.andExpect(content().string(not(containsString("/game/filltags"))));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"/game/sync", "/game/filltags"})
+	void adminPostSetsCompletionFlashMessage(String path) throws Exception {
+		String expected = path.equals("/game/sync") ? "게임 동기화 완료" : "태그 채우기 완료";
+
+		mvc.perform(post(path)
+						.with(user(adminContext))
+						.with(csrf()))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/"))
+				.andExpect(flash().attribute("adminJobMessage", expected));
+	}
+
+	@Test
+	void headerAdminFormsRequireConfirm() throws Exception {
+		mvc.perform(get("/member/profile").with(user(adminContext)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("onsubmit=\"return AdminJobForm__submit(this, '게임 동기화를 실행하시겠습니까?")))
+				.andExpect(content().string(containsString("onsubmit=\"return AdminJobForm__submit(this, '태그 채우기를 실행하시겠습니까?")))
+				.andExpect(content().string(containsString("시간이 오래 걸릴 수 있습니다.")))
+				.andExpect(content().string(containsString("function AdminJobForm__submit(form, message)")));
+
+		mvc.perform(get("/member/profile").with(user(userContext)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(not(containsString("AdminJobForm__submit"))));
+	}
+
+	@Test
+	void homeShowsCompletionFlashMessageAsAlert() throws Exception {
+		mvc.perform(get("/").flashAttr("adminJobMessage", "게임 동기화 완료"))
+				.andExpect(status().isOk())
+				// Thymeleaf JS 인라이닝은 비 ASCII 문자를 유니코드 이스케이프로 출력한다 ("게임 동기화 완료")
+				.andExpect(content().string(containsString("alert(\"\\uAC8C\\uC784 \\uB3D9\\uAE30\\uD654 \\uC644\\uB8CC\")")));
+
+		mvc.perform(get("/"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(not(containsString("alert("))));
 	}
 }

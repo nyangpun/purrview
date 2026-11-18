@@ -39,12 +39,22 @@
               <a th:href="@{/member/profile}">마이페이지</a>
             </li>
             <li sec:authorize="hasRole('ADMIN')">
-              <form th:action="@{/game/sync}" method="post">
+              <form
+                th:action="@{/game/sync}"
+                method="post"
+                class="admin-job-form"
+                onsubmit="return AdminJobForm__submit(this, '게임 동기화를 실행하시겠습니까?\n시간이 오래 걸릴 수 있습니다.');"
+              >
                 <button type="submit" class="cursor-pointer">게임 동기화</button>
               </form>
             </li>
             <li sec:authorize="hasRole('ADMIN')">
-              <form th:action="@{/game/filltags}" method="post">
+              <form
+                th:action="@{/game/filltags}"
+                method="post"
+                class="admin-job-form"
+                onsubmit="return AdminJobForm__submit(this, '태그 채우기를 실행하시겠습니까?\n시간이 오래 걸릴 수 있습니다.');"
+              >
                 <button type="submit" class="cursor-pointer">태그 채우기</button>
               </form>
             </li>
@@ -52,6 +62,21 @@
           <!-- 필요에 따라 더 많은 내비게이션 링크를 추가하세요 -->
         </nav>
       </div>
+      <script sec:authorize="hasRole('ADMIN')">
+        function AdminJobForm__submit(form, message) {
+          if (!confirm(message)) {
+            return false;
+          }
+
+          // 중복 제출 방지: 관리자 작업 버튼 전체 잠금
+          document
+            .querySelectorAll(".admin-job-form button")
+            .forEach((button) => (button.disabled = true));
+          form.querySelector("button").textContent = "진행 중...";
+
+          return true;
+        }
+      </script>
     </header>
   </body>
 </html>
