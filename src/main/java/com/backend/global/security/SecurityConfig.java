@@ -4,7 +4,6 @@ import com.backend.global.security.service.OAuth2UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -17,13 +16,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.List;
-
-import com.backend.global.app.AppConfig;
 
 @Configuration
 @EnableWebSecurity
@@ -38,9 +30,6 @@ public class SecurityConfig {
     http
         .authorizeHttpRequests(authorize -> authorize
             .requestMatchers("/", "/index", "/home", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/*/posts/{id:\\d+}").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/*/posts").permitAll()
-            .requestMatchers("/api/*/**").authenticated()
             .requestMatchers("/admin/**").hasRole("ADMIN")
             .anyRequest().permitAll())
         .headers(headers -> headers
@@ -62,34 +51,10 @@ public class SecurityConfig {
                 .logoutUrl("/member/logout")
                 .logoutSuccessUrl("/")
                 .permitAll()
-        ).cors(cors -> cors.configurationSource(corsConfigurationSource())
         ).csrf(csrf -> csrf
                     .ignoringRequestMatchers(PathPatternRequestMatcher.withDefaults().matcher("/h2-console/**")));
 
     return http.build();
-  }
-
-  @Bean
-  public CorsConfigurationSource corsConfigurationSource() {
-    CorsConfiguration configuration = new CorsConfiguration();
-
-    // 허용할 오리진 설정
-    configuration.setAllowedOrigins(List.of(AppConfig.getSiteFrontUrl()));
-
-    // 허용할 HTTP 메서드 설정
-    configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
-
-    // 자격 증명 허용 설정
-    configuration.setAllowCredentials(true);
-
-    // 허용할 헤더 설정
-    configuration.setAllowedHeaders(List.of("*"));
-
-    // CORS 설정을 소스에 등록
-    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-    source.registerCorsConfiguration("/api/**", configuration);
-
-    return source;
   }
 
   @Bean

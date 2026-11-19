@@ -15,9 +15,7 @@ public class AppConfig {
   // Static 필드
   private static Environment environment;
   private static ObjectMapper objectMapper;
-  private static String siteFrontUrl;
   private static String siteBackUrl;
-  private static String siteCookieDomain;
   private static String genFileDirPath;
 
   // ========== Setter 메서드 (Spring이 자동 주입) ==========
@@ -32,19 +30,9 @@ public class AppConfig {
     AppConfig.objectMapper = objectMapper;
   }
 
-  @Value("${custom.site.frontUrl}")
-  public void setSiteFrontUrl(String siteFrontUrl) {
-    AppConfig.siteFrontUrl = siteFrontUrl;
-  }
-
   @Value("${custom.site.backUrl}")
   public void setSiteBackUrl(String siteBackUrl) {
     AppConfig.siteBackUrl = siteBackUrl;
-  }
-
-  @Value("${custom.site.cookieDomain}")
-  public void setSiteCookieDomain(String siteCookieDomain) {
-    AppConfig.siteCookieDomain = siteCookieDomain;
   }
 
   @Value("${custom.genFile.dirPath}")
@@ -76,16 +64,8 @@ public class AppConfig {
     return objectMapper;
   }
 
-  public static String getSiteFrontUrl() {
-    return siteFrontUrl;
-  }
-
   public static String getSiteBackUrl() {
     return siteBackUrl;
-  }
-
-  public static String getSiteCookieDomain() {
-    return siteCookieDomain;
   }
 
   public static String getGenFileDirPath() {
