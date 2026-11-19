@@ -1,3 +1,10 @@
+server:
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        secure: true
+        same-site: lax
 spring:
   data:
     redis:
@@ -22,9 +29,11 @@ spring:
         registration:
           kakao:
             clientId: ${KAKAO_CLIENT_ID}
+            redirect-uri: ${CUSTOM_SITE_BACKURL}/login/oauth2/code/kakao
           google:
             clientId: ${GOOGLE_CLIENT_ID}
             client-secret: ${GOOGLE_CLIENT_SECRET}
+            redirect-uri: ${CUSTOM_SITE_BACKURL}/login/oauth2/code/google
   thymeleaf:
     cache: true
     prefix: classpath:/templates/
