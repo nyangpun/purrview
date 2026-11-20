@@ -29,6 +29,10 @@ public class ReviewService {
         reviewRepository.save(review);
     }
 
+    public void delete(Review review) {
+        reviewRepository.delete(review);
+    }
+
     public Review findById(long id){return reviewRepository.findById(id).orElse(null);}
 
     public List<Review> findByGameId(long gameId) {return reviewRepository.findByGameId(gameId);}

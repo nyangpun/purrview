@@ -12,9 +12,9 @@
     <p th:if="${reviewPage == null}">아직 등록된 리뷰가 없습니다.</p>
     <ul th:if="${reviewPage != null}">
         <li th:each="r : ${reviewPage.content}">
-            <span th:text="'[' + ${r.score} + '점] ' + ${r.content}">
+            <a th:href="@{|/review/${r.id}|}" th:text="'[' + ${r.score} + '점] ' + ${r.content}">
             [점수] 리뷰 내용
-          </span>
+          </a>
         </li>
 
     </ul>

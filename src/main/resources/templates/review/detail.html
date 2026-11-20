@@ -16,7 +16,14 @@
         <span th:text="${review.content}">리뷰 내용이 여기에 표시됩니다.</span>
       </p>
       <p><strong>평점:</strong> <span th:text="${review.score}"></span></p>
-      <a th:href="@{/review/list}">목록으로 돌아가기</a>
+
+      <div th:if="${canDelete}">
+        <form th:action="@{|/review/${review.id}/delete|}" method="post">
+          <button type="submit">삭제</button>
+        </form>
+      </div>
+
+      <a th:href="@{|/review/game/${review.gameId}|}">목록으로 돌아가기</a>
     </section>
   </body>
 </html>

@@ -12,8 +12,10 @@ import com.backend.global.security.dto.MemberContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -65,12 +67,13 @@ public class ReviewController {
 
 
     @GetMapping("/{id}")
-    public String detail(@PathVariable long id, Model model){
+    public String detail(@PathVariable long id, @AuthenticationPrincipal MemberContext memberContext, Model model){
         Review review = reviewService.findById(id);
         if (review == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         model.addAttribute("review", ReviewDetailDto.from(review));
+        model.addAttribute("canDelete", isAuthorOrAdmin(memberContext, review));
         return "review/detail";
     }
 
@@ -88,5 +91,28 @@ public class ReviewController {
     public String write(ReviewForm review, @AuthenticationPrincipal MemberContext memberContext){
         reviewService.writeReview(review.getContent(), review.getScore(), review.getGameId(), memberContext.getId());
         return "redirect:/review/game/" + review.getGameId();
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable long id, @AuthenticationPrincipal MemberContext memberContext){
+        Review review = reviewService.findById(id);
+        if (review == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        if (!isAuthorOrAdmin(memberContext, review)) {
+            throw new AccessDeniedException("작성자나 관리자만 삭제할 수 있습니다.");
+        }
+
+        reviewService.delete(review);
+        return "redirect:/review/game/" + review.getGameId();
+    }
+
+    private boolean isAuthorOrAdmin(MemberContext memberContext, Review review) {
+        if (memberContext == null) {
+            return false;
+        }
+        return memberContext.getId().equals(review.getUserId())
+                || memberContext.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
     }
 }
