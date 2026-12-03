@@ -83,10 +83,6 @@ public class GameService {
                 .collect(Collectors.joining(","));
     }
 
-    public List<Game> getAllgames() {
-        return gameRepository.findAll();
-    }
-
     public Page<Game> getGamePage(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return gameRepository.findAll(pageable);

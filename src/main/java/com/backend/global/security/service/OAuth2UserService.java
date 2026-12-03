@@ -4,6 +4,7 @@ import com.backend.domain.member.entity.Member;
 import com.backend.domain.member.repository.MemberRepository;
 import com.backend.domain.member.service.MemberService;
 import com.backend.global.security.dto.MemberContext;
+import com.backend.global.security.exception.OAuthLoginRejectedException;
 import com.backend.global.security.exception.OAuthTypeMatchNotFoundException;
 import com.backend.domain.member.exception.MemberNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -58,12 +59,21 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
     String username = "%s_%s".formatted(oauthType, oauthId);
 
     Map attributesKakaoAccount = (Map) attributes.get("kakao_account");
-    if ((boolean) attributesKakaoAccount.get("has_email")) {
-      email = (String) attributesKakaoAccount.get("email");
+    String kakaoEmail = (String) attributesKakaoAccount.get("email");
+    if (kakaoEmail != null) {
+      if (!Boolean.TRUE.equals(attributesKakaoAccount.get("is_email_valid"))
+              || !Boolean.TRUE.equals(attributesKakaoAccount.get("is_email_verified"))) {
+        throw new OAuthLoginRejectedException("카카오 계정의 이메일이 인증되지 않았습니다. 카카오에서 이메일 인증을 완료한 뒤 다시 시도해주세요.");
+      }
+      email = kakaoEmail;
     }
 
     Member member = memberRepository.findByEmail(email).orElse(null);
 
+    // 카카오가 이메일을 주지 않아 만든 주소이므로, 같은 주소로 비밀번호 가입된 계정에는 연결하지 않는다
+    if (kakaoEmail == null && member != null && member.getPassword() != null && !member.getPassword().isEmpty()) {
+      throw new OAuthLoginRejectedException("이미 같은 이메일로 가입된 계정이 있어 카카오로 로그인할 수 없습니다. 이메일과 비밀번호로 로그인해주세요.");
+    }
 
     if (member == null) {
       member = Member.builder()
@@ -84,6 +94,10 @@ public class OAuth2UserService extends DefaultOAuth2UserService {
   private OAuth2User googlelogin(String oauthType, String oauthId, Map attributes, String userNameAttributeName) {
     String email = (String) attributes.get("email");
     String username = "%s_%s".formatted(oauthType, oauthId);
+
+    if (email != null && !Boolean.TRUE.equals(attributes.get("email_verified"))) {
+      throw new OAuthLoginRejectedException("구글 계정의 이메일이 인증되지 않았습니다. 구글에서 이메일 인증을 완료한 뒤 다시 시도해주세요.");
+    }
 
     Member member = memberRepository.findByEmail(email).orElse(null);
 

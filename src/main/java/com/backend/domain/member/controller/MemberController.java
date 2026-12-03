@@ -5,6 +5,7 @@ import com.backend.domain.member.entity.Member;
 import com.backend.domain.member.form.MemberJoinForm;
 import com.backend.domain.member.service.MemberService;
 import com.backend.global.security.dto.MemberContext;
+import com.backend.global.security.exception.OAuthLoginRejectedException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -13,6 +14,7 @@ import org.springframework.mail.MailException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.web.WebAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -129,6 +131,10 @@ public class MemberController {
         Object exception = session.getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
         if (exception instanceof DisabledException) {
             model.addAttribute("errorMsg", "이메일 인증이 필요합니다. 메일의 링크를 눌러 인증을 완료해주세요.");
+        } else if (exception instanceof OAuthLoginRejectedException) {
+            model.addAttribute("errorMsg", ((OAuthLoginRejectedException) exception).getMessage());
+        } else if (exception instanceof OAuth2AuthenticationException) {
+            model.addAttribute("errorMsg", "소셜 로그인에 실패했습니다. 다시 시도해주세요.");
         } else {
             model.addAttribute("errorMsg", "이메일과 비밀번호를 확인해 주세요.");
         }

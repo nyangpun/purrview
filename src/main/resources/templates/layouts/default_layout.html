@@ -20,7 +20,6 @@
     />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
-    <link rel="stylesheet" th:href="@{/css/style.css}" />
     <!-- 추가적인 head 콘텐츠는 여기에 삽입될 수 있습니다 -->
     <th:block th:replace="~{fragments/header :: head-extras}"></th:block>
   </head>
@@ -35,7 +34,6 @@
 
     <footer th:replace="~{fragments/footer :: footerFragment}"></footer>
 
-    <script th:src="@{/js/main.js}"></script>
     <!-- 추가적인 body 스크립트는 여기에 삽입될 수 있습니다 -->
     <th:block th:replace="~{fragments/footer :: body-extras}"></th:block>
   </body>

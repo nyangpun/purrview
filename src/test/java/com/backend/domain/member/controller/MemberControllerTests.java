@@ -22,6 +22,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -141,6 +142,14 @@ class MemberControllerTests {
 		memberService.join("taken@example.com", "1234", "nicktaken@example.com");
 
 		expectJoinError("taken@example.com", "1234", "1234");
+	}
+
+	@Test
+	void layoutDoesNotReferenceMissingStaticFiles() throws Exception {
+		mvc.perform(get("/member/login"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(not(containsString("/css/style.css"))))
+				.andExpect(content().string(not(containsString("/js/main.js"))));
 	}
 
 	@Test

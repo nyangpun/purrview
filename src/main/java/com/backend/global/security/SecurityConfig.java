@@ -43,6 +43,7 @@ public class SecurityConfig {
         ).oauth2Login(oauth2 -> oauth2
                     .loginPage("/member/login")
                     .defaultSuccessUrl("/member/loginsuccess")
+                    .failureUrl("/member/loginfail")
                     .userInfoEndpoint(userInfo -> userInfo.userService(OAuth2UserService))
                     .permitAll()
         ).logout(logout -> logout

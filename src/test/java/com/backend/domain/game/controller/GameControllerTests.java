@@ -123,6 +123,14 @@ class GameControllerTests {
 	}
 
 	@Test
+	void listEndpointIsRemoved() throws Exception {
+		mvc.perform(get("/game/list").with(user(adminContext)))
+				.andExpect(status().isNotFound());
+
+		verifyNoInteractions(gameService);
+	}
+
+	@Test
 	void headerShowsAdminButtonsOnlyToAdmin() throws Exception {
 		mvc.perform(get("/member/profile").with(user(adminContext)))
 				.andExpect(status().isOk())
