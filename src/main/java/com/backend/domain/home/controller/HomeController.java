@@ -25,6 +25,6 @@ public class HomeController {
     }
 
     model.addAttribute("loginedMember", loginedMember);
-    return "home/index"; // Changed from "home" to "home/index"
+    return "home/index";
   }
 }
