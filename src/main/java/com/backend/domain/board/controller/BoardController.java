@@ -13,11 +13,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/board")
 @RequiredArgsConstructor
 public class BoardController {
+    private static final int MAX_TITLE_LENGTH = 255;
+
     private final BoardService boardService;
     private final PostService postService;
 
@@ -47,7 +50,25 @@ public class BoardController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/new")
-    public String create(BoardForm boardForm) {
+    public String create(BoardForm boardForm, RedirectAttributes redirectAttributes) {
+        String title = boardForm.getTitle();
+
+        String errorMsg = null;
+        if (boardForm.getGameId() == null) {
+            errorMsg = "게임 ID를 입력해주세요.";
+        } else if (title == null || title.isBlank()) {
+            errorMsg = "게시판 제목을 입력해주세요.";
+        } else if (title.length() > MAX_TITLE_LENGTH) {
+            errorMsg = "게시판 제목은 " + MAX_TITLE_LENGTH + "자까지 쓸 수 있습니다.";
+        } else if (boardService.existsByGameId(boardForm.getGameId())) {
+            errorMsg = "이미 게시판이 있는 게임입니다.";
+        }
+
+        if (errorMsg != null) {
+            redirectAttributes.addAttribute("errorMsg", errorMsg);
+            return "redirect:/board/new";
+        }
+
         Board board = boardService.create(boardForm.getGameId(), boardForm.getTitle());
         return "redirect:/board/" + board.getId();
     }

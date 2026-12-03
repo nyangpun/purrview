@@ -25,6 +25,8 @@ public class BoardService {
         return boardRepository.save(board);
     }
 
+    public boolean existsByGameId(Long gameId) {return boardRepository.existsByGameId(gameId);}
+
     public List<Board> findAll() {return boardRepository.findAll();}
 
     public Board findById(long id) {return boardRepository.findById(id).orElse(null);}

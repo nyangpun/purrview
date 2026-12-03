@@ -1,5 +1,6 @@
 package com.backend.domain.post.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -22,6 +23,7 @@ public class Post {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
   private String title;
+  @Column(length = 2000)
   private String content;
   private Long boardId;
   private Long userId;

@@ -18,15 +18,16 @@
       >
         <div>
           <label for="title">제목</label><br />
-          <input id="title" type="text" th:field="*{title}" />
+          <input id="title" type="text" th:field="*{title}" maxlength="255" />
         </div>
         <div>
           <label for="content">내용</label><br />
-          <textarea id="content" th:field="*{content}" rows="10" cols="40"></textarea>
+          <textarea id="content" th:field="*{content}" rows="10" cols="40" maxlength="2000"></textarea>
         </div>
         <div>
           <button type="submit">등록</button>
         </div>
+        <div>[[${param.errorMsg}]]</div>
       </form>
     </section>
   </body>

@@ -18,11 +18,12 @@
         </div>
         <div>
           <label for="title">게시판 제목</label><br />
-          <input id="title" type="text" th:field="*{title}" />
+          <input id="title" type="text" th:field="*{title}" maxlength="255" />
         </div>
         <div>
           <button type="submit">만들기</button>
         </div>
+        <div>[[${param.errorMsg}]]</div>
       </form>
     </section>
   </body>

@@ -16,11 +16,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/board/{boardId}/post")
 @RequiredArgsConstructor
 public class PostController {
+  private static final int MAX_TITLE_LENGTH = 255;
+  private static final int MAX_CONTENT_LENGTH = 2000;
+
   private final PostService postService;
   private final BoardService boardService;
 
@@ -38,12 +42,19 @@ public class PostController {
 
   @PreAuthorize("isAuthenticated()")
   @PostMapping("/write")
-  public String write(@PathVariable Long boardId, PostForm postForm, @AuthenticationPrincipal MemberContext memberContext) {
+  public String write(@PathVariable Long boardId, PostForm postForm, @AuthenticationPrincipal MemberContext memberContext, RedirectAttributes redirectAttributes) {
     if (boardService.findById(boardId) == null) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
-    postService.write(postForm.getTitle(), postForm.getContent(), boardId, memberContext.getId());
+    String content = normalizeContent(postForm.getContent());
+    String errorMsg = validate(postForm.getTitle(), content);
+    if (errorMsg != null) {
+      redirectAttributes.addAttribute("errorMsg", errorMsg);
+      return "redirect:/board/" + boardId + "/post/write";
+    }
+
+    postService.write(postForm.getTitle(), content, boardId, memberContext.getId());
     return "redirect:/board/" + boardId;
   }
 
@@ -88,7 +99,7 @@ public class PostController {
 
   @PreAuthorize("isAuthenticated()")
   @PostMapping("/{postId}/modify")
-  public String modify(@PathVariable Long boardId, @PathVariable long postId, PostForm postForm, @AuthenticationPrincipal MemberContext memberContext) {
+  public String modify(@PathVariable Long boardId, @PathVariable long postId, PostForm postForm, @AuthenticationPrincipal MemberContext memberContext, RedirectAttributes redirectAttributes) {
     Post post = postService.findById(postId);
     if (post == null || !boardId.equals(post.getBoardId())) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -97,7 +108,14 @@ public class PostController {
       throw new AccessDeniedException("작성자나 관리자만 수정할 수 있습니다.");
     }
 
-    postService.modify(post, postForm.getTitle(), postForm.getContent());
+    String content = normalizeContent(postForm.getContent());
+    String errorMsg = validate(postForm.getTitle(), content);
+    if (errorMsg != null) {
+      redirectAttributes.addAttribute("errorMsg", errorMsg);
+      return "redirect:/board/" + boardId + "/post/" + postId + "/modify";
+    }
+
+    postService.modify(post, postForm.getTitle(), content);
     return "redirect:/board/" + boardId + "/post/" + postId;
   }
 
@@ -114,6 +132,29 @@ public class PostController {
 
     postService.delete(post);
     return "redirect:/board/" + boardId;
+  }
+
+  private String normalizeContent(String content) {
+    if (content == null) {
+      return null;
+    }
+    return content.replace("\r\n", "\n");
+  }
+
+  private String validate(String title, String content) {
+    if (title == null || title.isBlank()) {
+      return "제목을 입력해주세요.";
+    }
+    if (title.length() > MAX_TITLE_LENGTH) {
+      return "제목은 " + MAX_TITLE_LENGTH + "자까지 쓸 수 있습니다.";
+    }
+    if (content == null || content.isBlank()) {
+      return "내용을 입력해주세요.";
+    }
+    if (content.length() > MAX_CONTENT_LENGTH) {
+      return "내용은 " + MAX_CONTENT_LENGTH + "자까지 쓸 수 있습니다.";
+    }
+    return null;
   }
 
   private boolean isAuthorOrAdmin(MemberContext memberContext, Post post) {
