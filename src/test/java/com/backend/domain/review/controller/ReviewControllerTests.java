@@ -11,9 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -21,11 +24,13 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -206,5 +211,112 @@ class ReviewControllerTests {
 		mvc.perform(get("/review/game/" + game.getId()))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("href=\"/review/" + reviewId + "\"")));
+	}
+
+	private ResultActions postWrite(Object gameId, String score, String content) throws Exception {
+		return mvc.perform(post("/review/write")
+				.with(user(writerContext))
+				.with(csrf())
+				.param("gameId", String.valueOf(gameId))
+				.param("score", score)
+				.param("content", content));
+	}
+
+	private void expectWriteError(String score, String content) throws Exception {
+		postWrite(game.getId(), score, content)
+				.andExpect(status().is3xxRedirection())
+				.andExpect(header().string("Location", startsWith("/review/write?gameId=" + game.getId() + "&errorMsg=")));
+
+		assertThat(reviewService.findByGameId(game.getId())).isEmpty();
+	}
+
+	@Test
+	void scoreOutOfRange() throws Exception {
+		expectWriteError("0", "리뷰 내용");
+		expectWriteError("6", "리뷰 내용");
+	}
+
+	@Test
+	void scoreEdge() throws Exception {
+		postWrite(game.getId(), "1", "리뷰 내용")
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/review/game/" + game.getId()));
+		postWrite(game.getId(), "5", "리뷰 내용")
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/review/game/" + game.getId()));
+
+		assertThat(reviewService.findByGameId(game.getId())).hasSize(2);
+	}
+
+	@Test
+	void emptyContent() throws Exception {
+		expectWriteError("5", "");
+		expectWriteError("5", "   ");
+	}
+
+	@Test
+	void contentTooLong() throws Exception {
+		expectWriteError("5", "가".repeat(1001));
+	}
+
+	@Test
+	void contentMaxLength() throws Exception {
+		postWrite(game.getId(), "5", "가".repeat(1000))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/review/game/" + game.getId()));
+
+		assertThat(reviewService.findByGameId(game.getId())).hasSize(1);
+		assertThat(reviewService.findByGameId(game.getId()).get(0).getContent()).hasSize(1000);
+	}
+
+	@Test
+	void crlfContentMaxLength() throws Exception {
+		postWrite(game.getId(), "5", "가".repeat(499) + "\r\n" + "가".repeat(500))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/review/game/" + game.getId()));
+
+		assertThat(reviewService.findByGameId(game.getId())).hasSize(1);
+		assertThat(reviewService.findByGameId(game.getId()).get(0).getContent())
+				.isEqualTo("가".repeat(499) + "\n" + "가".repeat(500));
+	}
+
+	@Test
+	void writeGameNotFound() throws Exception {
+		postWrite(999999, "5", "리뷰 내용")
+				.andExpect(status().isNotFound());
+
+		assertThat(reviewService.findByGameId(999999)).isEmpty();
+	}
+
+	@Test
+	void writeShowsError() throws Exception {
+		mvc.perform(get("/review/write")
+						.with(user(writerContext))
+						.param("gameId", String.valueOf(game.getId()))
+						.param("errorMsg", "평점은 1점에서 5점 사이로 입력해주세요."))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("평점은 1점에서 5점 사이로 입력해주세요.")));
+	}
+
+	@Test
+	void gamePagingFixed() throws Exception {
+		mvc.perform(get("/review/game/" + game.getId()).param("page", "0"))
+				.andExpect(status().isOk());
+		mvc.perform(get("/review/game/" + game.getId()).param("size", "0"))
+				.andExpect(status().isOk());
+
+		MvcResult result = mvc.perform(get("/review/game/" + game.getId()).param("size", "1000"))
+				.andExpect(status().isOk())
+				.andReturn();
+		Page<?> reviewPage = (Page<?>) result.getModelAndView().getModel().get("reviewPage");
+		assertThat(reviewPage.getSize()).isEqualTo(100);
+	}
+
+	@Test
+	void listPagingFixed() throws Exception {
+		mvc.perform(get("/review/list").param("page", "0"))
+				.andExpect(status().isOk());
+		mvc.perform(get("/review/list").param("size", "0"))
+				.andExpect(status().isOk());
 	}
 }

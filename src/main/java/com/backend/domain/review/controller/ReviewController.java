@@ -20,6 +20,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -27,6 +28,8 @@ import java.util.List;
 @RequestMapping("/review")
 @RequiredArgsConstructor
 public class ReviewController {
+    private static final int MAX_CONTENT_LENGTH = 1000;
+
     private final ReviewService reviewService;
     private final GameService gameService;
     private final GameRepository gameRepository;
@@ -36,6 +39,12 @@ public class ReviewController {
     public String getReviews(Model model, @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "25") int size,
                              @RequestParam(required = false) String searchType, @RequestParam(required = false) String keyword,
                              @AuthenticationPrincipal MemberContext memberContext){
+        page = Math.max(page, 1);
+        if (size < 1) {
+            size = 25;
+        }
+        size = Math.min(size, 100);
+
         Page<Game> gamePage = this.gameService.getGamePage(page -1, size, searchType, keyword);
         model.addAttribute("gamePage", gamePage);
         model.addAttribute("searchType", searchType);
@@ -57,6 +66,12 @@ public class ReviewController {
         if (game == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        page = Math.max(page, 1);
+        if (size < 1) {
+            size = 25;
+        }
+        size = Math.min(size, 100);
+
         Page<Review> reviewPage = this.reviewService.getReviewWithPaging(gameId,page -1, size);
 
         model.addAttribute("game", game);
@@ -88,8 +103,32 @@ public class ReviewController {
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/write")
-    public String write(ReviewForm review, @AuthenticationPrincipal MemberContext memberContext){
-        reviewService.writeReview(review.getContent(), review.getScore(), review.getGameId(), memberContext.getId());
+    public String write(ReviewForm review, @AuthenticationPrincipal MemberContext memberContext, RedirectAttributes redirectAttributes){
+        if (review.getGameId() == null || !gameRepository.existsById(review.getGameId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        String content = review.getContent();
+        if (content != null) {
+            content = content.replace("\r\n", "\n");
+        }
+
+        String errorMsg = null;
+        if (review.getScore() < 1 || review.getScore() > 5) {
+            errorMsg = "평점은 1점에서 5점 사이로 입력해주세요.";
+        } else if (content == null || content.isBlank()) {
+            errorMsg = "리뷰 내용을 입력해주세요.";
+        } else if (content.length() > MAX_CONTENT_LENGTH) {
+            errorMsg = "리뷰는 " + MAX_CONTENT_LENGTH + "자까지 쓸 수 있습니다.";
+        }
+
+        if (errorMsg != null) {
+            redirectAttributes.addAttribute("gameId", review.getGameId());
+            redirectAttributes.addAttribute("errorMsg", errorMsg);
+            return "redirect:/review/write";
+        }
+
+        reviewService.writeReview(content, review.getScore(), review.getGameId(), memberContext.getId());
         return "redirect:/review/game/" + review.getGameId();
     }
 

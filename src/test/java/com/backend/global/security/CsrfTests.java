@@ -1,5 +1,7 @@
 package com.backend.global.security;
 
+import com.backend.domain.game.entity.Game;
+import com.backend.domain.game.repository.GameRepository;
 import com.backend.domain.member.entity.Member;
 import com.backend.domain.member.service.MemberService;
 import com.backend.global.security.dto.MemberContext;
@@ -40,6 +42,9 @@ class CsrfTests {
 	@Autowired
 	private MemberService memberService;
 
+	@Autowired
+	private GameRepository gameRepository;
+
 	private MemberContext memberContext;
 
 	@BeforeEach
@@ -61,14 +66,16 @@ class CsrfTests {
 
 	@Test
 	void postWithTokenIsNotBlocked() throws Exception {
+		Game game = gameRepository.save(Game.builder().appid(990002).name("csrf 테스트 게임").build());
+
 		mvc.perform(post("/review/write")
 						.with(user(memberContext))
 						.with(csrf())
-						.param("gameId", "1")
+						.param("gameId", String.valueOf(game.getId()))
 						.param("score", "5")
 						.param("content", "내용"))
 				.andExpect(status().is3xxRedirection())
-				.andExpect(redirectedUrl("/review/game/1"));
+				.andExpect(redirectedUrl("/review/game/" + game.getId()));
 	}
 
 	@Test
