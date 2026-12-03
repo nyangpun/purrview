@@ -38,6 +38,10 @@ public class MemberService implements UserDetailsService {
         return memberRepository.findByEmail(email).orElse(null);
     }
 
+    public Member getMemberByUsername(String username) {
+        return memberRepository.findByUsername(username).orElse(null);
+    }
+
     @Transactional
     public Member join(MemberJoinForm memberJoinForm) {
 

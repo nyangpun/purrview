@@ -19,10 +19,16 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.nio.charset.StandardCharsets;
+
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/member")
 public class MemberController {
+    private static final int MAX_LENGTH = 255;
+    private static final int MAX_PASSWORD_BYTES = 72;
+    private static final String EMAIL_PATTERN = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$";
+
     private final MemberService memberService;
 
     @GetMapping("/join")
@@ -35,10 +41,34 @@ public class MemberController {
         String email = memberJoinForm.getEmail();
         String password = memberJoinForm.getPassword();
 
+        String errorMsg = null;
+        if (email == null || email.isBlank()) {
+            errorMsg = "이메일을 입력해주세요.";
+        } else if (email.length() > MAX_LENGTH || !email.matches(EMAIL_PATTERN)) {
+            errorMsg = "이메일 형식이 올바르지 않습니다.";
+        } else if (password == null || password.isBlank()) {
+            errorMsg = "비밀번호를 입력해주세요.";
+        } else if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            errorMsg = "비밀번호가 너무 깁니다. (영문 기준 72자까지)";
+        } else if (!password.equals(memberJoinForm.getPasswordConfirm())) {
+            errorMsg = "비밀번호와 비밀번호 확인이 일치하지 않습니다.";
+        }
+
+        if (errorMsg != null) {
+            redirectAttributes.addAttribute("errorMsg", errorMsg);
+            return "redirect:/member/join";
+        }
+
         Member oldMember = memberService.getMemberByEmail(email);
 
         if (oldMember != null) {
             return "redirect:/member/joinOldmember";
+        }
+
+        // 가입 시 닉네임은 이메일로 정해지는데, 다른 회원이 닉네임을 같은 값으로 바꿔뒀을 수 있다
+        if (memberService.getMemberByUsername(email) != null) {
+            redirectAttributes.addAttribute("errorMsg", "사용할 수 없는 이메일입니다. 다른 이메일로 가입해주세요.");
+            return "redirect:/member/join";
         }
 
         try {
@@ -121,8 +151,27 @@ public class MemberController {
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/modify")
-    public String Modify(@AuthenticationPrincipal MemberContext memberContext, @RequestParam("username") String  username) {
+    public String Modify(@AuthenticationPrincipal MemberContext memberContext, @RequestParam("username") String  username, RedirectAttributes redirectAttributes) {
         Member member = memberService.getMemberByEmail( memberContext.getEmail());
+
+        username = username.trim();
+
+        String errorMsg = null;
+        if (username.isEmpty()) {
+            errorMsg = "닉네임을 입력해주세요.";
+        } else if (username.length() > MAX_LENGTH) {
+            errorMsg = "닉네임은 " + MAX_LENGTH + "자까지 쓸 수 있습니다.";
+        } else {
+            Member sameUsernameMember = memberService.getMemberByUsername(username);
+            if (sameUsernameMember != null && !sameUsernameMember.getId().equals(member.getId())) {
+                errorMsg = "이미 사용 중인 닉네임입니다.";
+            }
+        }
+
+        if (errorMsg != null) {
+            redirectAttributes.addAttribute("errorMsg", errorMsg);
+            return "redirect:/member/modify";
+        }
 
         member.setUsername(username);
 

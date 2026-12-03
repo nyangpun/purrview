@@ -8,5 +8,6 @@ import lombok.Setter;
 public class MemberJoinForm {
     String username;
     String password;
+    String passwordConfirm;
     String email;
 }
