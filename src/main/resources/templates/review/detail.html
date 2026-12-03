@@ -17,6 +17,10 @@
       </p>
       <p><strong>평점:</strong> <span th:text="${review.score}"></span></p>
 
+      <div th:if="${canModify}">
+        <a th:href="@{|/review/${review.id}/modify|}">수정</a>
+      </div>
+
       <div th:if="${canDelete}">
         <form th:action="@{|/review/${review.id}/delete|}" method="post">
           <button type="submit">삭제</button>

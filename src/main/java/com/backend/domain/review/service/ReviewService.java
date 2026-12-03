@@ -29,6 +29,12 @@ public class ReviewService {
         reviewRepository.save(review);
     }
 
+    public void modify(Review review, String content, int score) {
+        review.setContent(content);
+        review.setScore(score);
+        reviewRepository.save(review);
+    }
+
     public void delete(Review review) {
         reviewRepository.delete(review);
     }

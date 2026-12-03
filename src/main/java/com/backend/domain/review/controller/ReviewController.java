@@ -88,6 +88,7 @@ public class ReviewController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         model.addAttribute("review", ReviewDetailDto.from(review));
+        model.addAttribute("canModify", isAuthor(memberContext, review));
         model.addAttribute("canDelete", isAuthorOrAdmin(memberContext, review));
         return "review/detail";
     }
@@ -108,20 +109,8 @@ public class ReviewController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
-        String content = review.getContent();
-        if (content != null) {
-            content = content.replace("\r\n", "\n");
-        }
-
-        String errorMsg = null;
-        if (review.getScore() < 1 || review.getScore() > 5) {
-            errorMsg = "평점은 1점에서 5점 사이로 입력해주세요.";
-        } else if (content == null || content.isBlank()) {
-            errorMsg = "리뷰 내용을 입력해주세요.";
-        } else if (content.length() > MAX_CONTENT_LENGTH) {
-            errorMsg = "리뷰는 " + MAX_CONTENT_LENGTH + "자까지 쓸 수 있습니다.";
-        }
-
+        String content = normalizeContent(review.getContent());
+        String errorMsg = validate(review.getScore(), content);
         if (errorMsg != null) {
             redirectAttributes.addAttribute("gameId", review.getGameId());
             redirectAttributes.addAttribute("errorMsg", errorMsg);
@@ -130,6 +119,48 @@ public class ReviewController {
 
         reviewService.writeReview(content, review.getScore(), review.getGameId(), memberContext.getId());
         return "redirect:/review/game/" + review.getGameId();
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/{id}/modify")
+    public String showModify(@PathVariable long id, @AuthenticationPrincipal MemberContext memberContext, Model model){
+        Review review = reviewService.findById(id);
+        if (review == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        if (!isAuthor(memberContext, review)) {
+            throw new AccessDeniedException("작성자만 수정할 수 있습니다.");
+        }
+
+        ReviewForm reviewForm = new ReviewForm();
+        reviewForm.setContent(review.getContent());
+        reviewForm.setScore(review.getScore());
+
+        model.addAttribute("reviewId", id);
+        model.addAttribute("reviewForm", reviewForm);
+        return "review/modify";
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @PostMapping("/{id}/modify")
+    public String modify(@PathVariable long id, ReviewForm reviewForm, @AuthenticationPrincipal MemberContext memberContext, RedirectAttributes redirectAttributes){
+        Review review = reviewService.findById(id);
+        if (review == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        if (!isAuthor(memberContext, review)) {
+            throw new AccessDeniedException("작성자만 수정할 수 있습니다.");
+        }
+
+        String content = normalizeContent(reviewForm.getContent());
+        String errorMsg = validate(reviewForm.getScore(), content);
+        if (errorMsg != null) {
+            redirectAttributes.addAttribute("errorMsg", errorMsg);
+            return "redirect:/review/" + id + "/modify";
+        }
+
+        reviewService.modify(review, content, reviewForm.getScore());
+        return "redirect:/review/" + id;
     }
 
     @PreAuthorize("isAuthenticated()")
@@ -145,6 +176,30 @@ public class ReviewController {
 
         reviewService.delete(review);
         return "redirect:/review/game/" + review.getGameId();
+    }
+
+    private String normalizeContent(String content) {
+        if (content == null) {
+            return null;
+        }
+        return content.replace("\r\n", "\n");
+    }
+
+    private String validate(int score, String content) {
+        if (score < 1 || score > 5) {
+            return "평점은 1점에서 5점 사이로 입력해주세요.";
+        }
+        if (content == null || content.isBlank()) {
+            return "리뷰 내용을 입력해주세요.";
+        }
+        if (content.length() > MAX_CONTENT_LENGTH) {
+            return "리뷰는 " + MAX_CONTENT_LENGTH + "자까지 쓸 수 있습니다.";
+        }
+        return null;
+    }
+
+    private boolean isAuthor(MemberContext memberContext, Review review) {
+        return memberContext != null && memberContext.getId().equals(review.getUserId());
     }
 
     private boolean isAuthorOrAdmin(MemberContext memberContext, Review review) {

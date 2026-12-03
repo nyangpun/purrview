@@ -4,6 +4,7 @@ import com.backend.domain.game.entity.Game;
 import com.backend.domain.game.repository.GameRepository;
 import com.backend.domain.member.entity.Member;
 import com.backend.domain.member.service.MemberService;
+import com.backend.domain.review.entity.Review;
 import com.backend.domain.review.service.ReviewService;
 import com.backend.global.security.dto.MemberContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -318,5 +319,159 @@ class ReviewControllerTests {
 				.andExpect(status().isOk());
 		mvc.perform(get("/review/list").param("size", "0"))
 				.andExpect(status().isOk());
+	}
+
+	private ResultActions postModify(Long reviewId, MemberContext memberContext, String score, String content) throws Exception {
+		return mvc.perform(post("/review/" + reviewId + "/modify")
+				.with(user(memberContext))
+				.with(csrf())
+				.param("gameId", "999999")
+				.param("score", score)
+				.param("content", content));
+	}
+
+	private void assertUnchanged(Long reviewId) {
+		Review review = reviewService.findById(reviewId);
+		assertThat(review.getContent()).isEqualTo("리뷰 내용");
+		assertThat(review.getScore()).isEqualTo(5);
+	}
+
+	private void expectModifyError(Long reviewId, String score, String content) throws Exception {
+		postModify(reviewId, writerContext, score, content)
+				.andExpect(status().is3xxRedirection())
+				.andExpect(header().string("Location", startsWith("/review/" + reviewId + "/modify?errorMsg=")));
+
+		assertUnchanged(reviewId);
+	}
+
+	@Test
+	void writerModifies() throws Exception {
+		Long reviewId = writeReview(writerContext.getId());
+
+		postModify(reviewId, writerContext, "3", "수정한\r\n내용")
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/review/" + reviewId));
+
+		Review review = reviewService.findById(reviewId);
+		assertThat(review.getContent()).isEqualTo("수정한\n내용");
+		assertThat(review.getScore()).isEqualTo(3);
+		assertThat(review.getGameId()).isEqualTo(game.getId());
+		assertThat(review.getUserId()).isEqualTo(writerContext.getId());
+	}
+
+	@Test
+	void modifyForm() throws Exception {
+		Long reviewId = writeReview(writerContext.getId());
+
+		mvc.perform(get("/review/" + reviewId + "/modify").with(user(writerContext)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("action=\"/review/" + reviewId + "/modify\"")))
+				.andExpect(content().string(containsString(">리뷰 내용</textarea>")))
+				.andExpect(content().string(containsString("value=\"5\"")));
+	}
+
+	@Test
+	void modifyShowsError() throws Exception {
+		Long reviewId = writeReview(writerContext.getId());
+
+		mvc.perform(get("/review/" + reviewId + "/modify")
+						.with(user(writerContext))
+						.param("errorMsg", "리뷰 내용을 입력해주세요."))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString("리뷰 내용을 입력해주세요.")));
+	}
+
+	@Test
+	void otherModifyDenied() throws Exception {
+		Long reviewId = writeReview(writerContext.getId());
+
+		mvc.perform(get("/review/" + reviewId + "/modify").with(user(otherContext)))
+				.andExpect(status().isForbidden());
+		postModify(reviewId, otherContext, "3", "수정한 내용")
+				.andExpect(status().isForbidden());
+
+		assertUnchanged(reviewId);
+	}
+
+	@Test
+	void adminModifyDenied() throws Exception {
+		Long reviewId = writeReview(writerContext.getId());
+
+		mvc.perform(get("/review/" + reviewId + "/modify").with(user(adminContext)))
+				.andExpect(status().isForbidden());
+		postModify(reviewId, adminContext, "3", "수정한 내용")
+				.andExpect(status().isForbidden());
+
+		assertUnchanged(reviewId);
+	}
+
+	@Test
+	void anonymousModify() throws Exception {
+		Long reviewId = writeReview(writerContext.getId());
+
+		mvc.perform(get("/review/" + reviewId + "/modify"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrlPattern("**/member/login"));
+		mvc.perform(post("/review/" + reviewId + "/modify")
+						.with(csrf())
+						.param("score", "3")
+						.param("content", "수정한 내용"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrlPattern("**/member/login"));
+
+		assertUnchanged(reviewId);
+	}
+
+	@Test
+	void modifyNotFound() throws Exception {
+		mvc.perform(get("/review/999999/modify").with(user(writerContext)))
+				.andExpect(status().isNotFound());
+		postModify(999999L, writerContext, "3", "수정한 내용")
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void modifyInvalid() throws Exception {
+		Long reviewId = writeReview(writerContext.getId());
+
+		expectModifyError(reviewId, "0", "수정한 내용");
+		expectModifyError(reviewId, "6", "수정한 내용");
+		expectModifyError(reviewId, "3", "");
+		expectModifyError(reviewId, "3", "   ");
+		expectModifyError(reviewId, "3", "가".repeat(1001));
+	}
+
+	@Test
+	void modifyCrlfMaxLength() throws Exception {
+		Long reviewId = writeReview(writerContext.getId());
+
+		postModify(reviewId, writerContext, "3", "가".repeat(499) + "\r\n" + "가".repeat(500))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/review/" + reviewId));
+
+		assertThat(reviewService.findById(reviewId).getContent())
+				.isEqualTo("가".repeat(499) + "\n" + "가".repeat(500));
+	}
+
+	@Test
+	void modifyButtonVisibility() throws Exception {
+		Long reviewId = writeReview(writerContext.getId());
+		String href = "href=\"/review/" + reviewId + "/modify\"";
+
+		mvc.perform(get("/review/" + reviewId).with(user(writerContext)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(containsString(href)));
+
+		mvc.perform(get("/review/" + reviewId).with(user(adminContext)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(not(containsString(href))));
+
+		mvc.perform(get("/review/" + reviewId).with(user(otherContext)))
+				.andExpect(status().isOk())
+				.andExpect(content().string(not(containsString(href))));
+
+		mvc.perform(get("/review/" + reviewId))
+				.andExpect(status().isOk())
+				.andExpect(content().string(not(containsString(href))));
 	}
 }
