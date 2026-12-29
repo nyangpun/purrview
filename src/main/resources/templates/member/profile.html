@@ -8,23 +8,22 @@
     <title>마이페이지</title>
   </head>
   <body>
-    <section class="mypage-section">
-      <h1 class="text-2xl font-bold">마이페이지</h1>
+    <section class="mypage-section mx-auto w-full max-w-[472px] px-4 py-8">
+      <h1 class="text-center text-3xl">마이페이지</h1>
 
-      <div class="flex gap-2">
-        <div class="avatar avatar-online avatar-placeholder"></div>
+      <div class="mt-6 card border border-line p-6 text-center">
         <div>
           <div>
             <span
-              class="text-xl"
+              class="text-xl wrap-anywhere"
               th:text="|닉네임 : ${member.username}|"
             ></span>
           </div>
         </div>
       </div>
-      <div>
+      <div class="mt-6 flex flex-wrap justify-center gap-2">
         <a th:href="@{/member/modify}" class="btn btn-primary">회원정보 수정</a>
-        <a th:href="@{/}">홈으로</a>
+        <a th:href="@{/}" class="btn border-line bg-white text-point-dark hover:bg-point-light">홈으로</a>
       </div>
     </section>
   </body>

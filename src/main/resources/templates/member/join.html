@@ -8,12 +8,13 @@
     <title>회원 가입</title>
   </head>
   <body>
-    <section>
-      <h1 class="text-2xl font-bold">회원 가입</h1>
+    <section class="mx-auto w-full max-w-[472px] px-4 py-8">
+      <h1 class="text-center text-3xl">회원 가입</h1>
 
       <form
         th:action
         method="POST"
+        class="mt-6 card border border-line p-6"
         enctype="multipart/form-data"
         onsubmit="
           JoinForm__submit(this);
@@ -22,7 +23,7 @@
       >
         <fieldset class="fieldset">
           <legend class="fieldset-legend">이메일</legend>
-          <label class="input validator">
+          <label class="input validator h-11 w-full rounded-full">
             <svg
               class="h-[1em] opacity-50"
               xmlns="http://www.w3.org/2000/svg"
@@ -51,7 +52,7 @@
         </fieldset>
         <fieldset class="fieldset">
           <legend class="fieldset-legend">비밀번호</legend>
-          <label class="input validator">
+          <label class="input validator h-11 w-full rounded-full">
             <svg
               class="h-[1em] opacity-50"
               xmlns="http://www.w3.org/2000/svg"
@@ -82,7 +83,7 @@
         </fieldset>
         <fieldset class="fieldset">
           <legend class="fieldset-legend">비밀번호 확인</legend>
-          <label class="input validator">
+          <label class="input validator h-11 w-full rounded-full">
             <svg
               class="h-[1em] opacity-50"
               xmlns="http://www.w3.org/2000/svg"
@@ -113,10 +114,10 @@
             비밀번호 확인을 확인 후 입력해주세요.
           </p>
         </fieldset>
-        <div>
-          <button type="submit" class="btn btn-neutral">회원가입</button>
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary w-full">회원가입</button>
         </div>
-        <div>[[${param.errorMsg}]]</div>
+        <div class="mt-4 text-sm text-red-600 empty:hidden">[[${param.errorMsg}]]</div>
       </form>
 
       <script>

@@ -5,10 +5,12 @@
     <title>접근할 수 없음</title>
 </head>
 <body>
-    <section>
-        <h2>403 - 접근할 수 없음</h2>
-        <p>권한이 없거나 세션이 만료되었습니다. 다시 시도해주세요.</p>
-        <p><a th:href="@{/}">홈으로 이동</a></p>
+    <section class="mx-auto w-full max-w-[472px] px-4 py-8">
+        <div class="card border border-line p-6 text-center">
+            <h2 class="text-2xl">403 - 접근할 수 없음</h2>
+            <p class="mt-3 text-ink-sub">권한이 없거나 세션이 만료되었습니다. 다시 시도해주세요.</p>
+            <p class="mt-6"><a th:href="@{/}" class="btn btn-primary">홈으로 이동</a></p>
+        </div>
     </section>
 </body>
 </html>

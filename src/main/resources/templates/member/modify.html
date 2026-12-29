@@ -8,15 +8,17 @@
     <title>회원정보 수정</title>
   </head>
   <body>
-    <section class="modify-section">
+    <section class="modify-section mx-auto w-full max-w-[472px] px-4 py-8">
+      <h1 class="text-center text-3xl">회원정보 수정</h1>
+
       <form
         th:action="@{/member/modify}"
         method="POST"
+        class="mt-6 card border border-line p-6"
         enctype="multipart/form-data"
       >
         <fieldset class="fieldset">
-          <legend class="fieldset-legend">회원수정</legend>
-          <label class="input validator">
+          <label class="input validator h-11 w-full rounded-full">
             <span>닉네임</span>
             <input
               type="text"
@@ -26,10 +28,10 @@
               placeholder="닉네임을 입력해주세요."
             />
           </label>
-          <div>
-            <button type="submit" class="btn btn-neutral">수정</button>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary w-full">수정</button>
           </div>
-          <div>[[${param.errorMsg}]]</div>
+          <div class="mt-4 text-sm text-red-600 empty:hidden">[[${param.errorMsg}]]</div>
         </fieldset>
       </form>
     </section>

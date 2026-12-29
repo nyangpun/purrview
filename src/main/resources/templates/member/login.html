@@ -8,12 +8,13 @@
     <title>로그인</title>
   </head>
   <body>
-    <section class="login-section">
-      <h1 class="text-2xl font-bold">로그인</h1>
+    <section class="login-section mx-auto w-full max-w-[472px] px-4 py-8">
+      <h1 class="text-center text-3xl">로그인</h1>
 
       <form
         th:action
         method="POST"
+        class="mt-6 card border border-line p-6"
         onsubmit="
           LoginForm__submit(this);
           return false;
@@ -21,7 +22,7 @@
       >
         <fieldset class="fieldset">
           <legend class="fieldset-legend">이메일</legend>
-          <label class="input validator">
+          <label class="input validator h-11 w-full rounded-full">
             <input
               type="email"
               required
@@ -33,7 +34,7 @@
         </fieldset>
         <fieldset class="fieldset">
           <legend class="fieldset-legend">비밀번호</legend>
-          <label class="input validator">
+          <label class="input validator h-11 w-full rounded-full">
             <input
               type="password"
               required
@@ -43,22 +44,22 @@
             />
           </label>
         </fieldset>
-        <div>
-          <button type="submit" class="btn btn-neutral">로그인</button>
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary w-full">로그인</button>
         </div>
-        <div>
-          <a href="/oauth2/authorization/kakao" class="btn btn-secondary"
+        <div class="mt-3">
+          <a href="/oauth2/authorization/kakao" class="btn w-full border-[#FEE500] bg-[#FEE500] text-[#191919]"
             >카카오 로그인</a
           >
         </div>
-        <div>
-          <a href="/oauth2/authorization/google" class="btn btn-secondary"
+        <div class="mt-3">
+          <a href="/oauth2/authorization/google" class="btn border-line bg-white text-point-dark hover:bg-point-light w-full"
             >구글 로그인</a
           >
         </div>
       </form>
-      <div>
-        <a th:href="@{/member/verify/resend}">인증 메일을 못 받으셨나요?</a>
+      <div class="mt-4 text-center">
+        <a th:href="@{/member/verify/resend}" class="inline-flex min-h-11 items-center text-sm text-ink-sub underline hover:text-point-dark">인증 메일을 못 받으셨나요?</a>
       </div>
 
       <script>
