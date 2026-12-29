@@ -17,7 +17,11 @@
 
         <div th:if="${canModify}" class="flex gap-2">
           <a th:href="@{|/board/${post.boardId}/post/${post.id}/modify|}" class="btn btn-primary">수정</a>
-          <form th:action="@{|/board/${post.boardId}/post/${post.id}/delete|}" method="post">
+          <form
+            th:action="@{|/board/${post.boardId}/post/${post.id}/delete|}"
+            method="post"
+            onsubmit="return confirm('게시글을 삭제하시겠습니까?');"
+          >
             <button type="submit" class="btn border-red-600 bg-white text-red-600 hover:bg-red-50">삭제</button>
           </form>
         </div>
