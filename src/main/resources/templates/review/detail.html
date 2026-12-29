@@ -8,26 +8,40 @@
     <title>리뷰 상세</title>
   </head>
   <body>
-    <section>
-      <h2 th:text="${review.content}">게시물 제목</h2>
-      <p><strong>ID:</strong> <span th:text="${review.id}">1</span></p>
-      <p>
-        <strong>내용:</strong>
-        <span th:text="${review.content}">리뷰 내용이 여기에 표시됩니다.</span>
-      </p>
-      <p><strong>평점:</strong> <span th:text="${review.score}"></span></p>
-
-      <div th:if="${canModify}">
-        <a th:href="@{|/review/${review.id}/modify|}">수정</a>
+    <section class="mx-auto w-full max-w-4xl px-4 py-8">
+      <h2 class="text-3xl">리뷰 상세</h2>
+      <div class="mt-6 card border border-line p-6">
+        <p class="text-2xl">
+          <span
+            class="shrink-0 text-point"
+            role="img"
+            th:aria-label="|5점 만점에 ${review.score}점|"
+            ><span
+              aria-hidden="true"
+              th:each="i : ${#numbers.sequence(1, 5)}"
+              th:text="${i <= review.score} ? '★' : '☆'"
+              >★</span
+            ></span
+          >
+        </p>
+        <p class="mt-4 whitespace-pre-line wrap-anywhere" th:text="${review.content}">
+          리뷰 내용이 여기에 표시됩니다.
+        </p>
       </div>
 
-      <div th:if="${canDelete}">
-        <form th:action="@{|/review/${review.id}/delete|}" method="post">
-          <button type="submit">삭제</button>
-        </form>
-      </div>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <a th:href="@{|/review/game/${review.gameId}|}" class="btn border-line bg-white text-point-dark hover:bg-point-light">목록으로 돌아가기</a>
 
-      <a th:href="@{|/review/game/${review.gameId}|}">목록으로 돌아가기</a>
+        <div th:if="${canModify}">
+          <a th:href="@{|/review/${review.id}/modify|}" class="btn btn-primary">수정</a>
+        </div>
+
+        <div th:if="${canDelete}">
+          <form th:action="@{|/review/${review.id}/delete|}" method="post">
+            <button type="submit" class="btn border-red-600 bg-white text-red-600 hover:bg-red-50">삭제</button>
+          </form>
+        </div>
+      </div>
     </section>
   </body>
 </html>

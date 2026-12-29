@@ -8,36 +8,75 @@
     <title>리뷰 작성</title>
   </head>
   <body>
-    <section>
-      <h1>리뷰 작성</h1>
+    <section class="mx-auto w-full max-w-2xl px-4 py-8">
+      <h1 class="text-3xl">리뷰 작성</h1>
 
       <form
         th:action="@{/review/write}"
         th:object="${reviewForm}"
         method="post"
+        class="mt-6 card border border-line p-6"
       >
 
         <input type="hidden" th:field="*{gameId}" />
 
         <div>
-          <label for="content">내용</label><br />
+          <label for="content" class="mb-2 block text-sm font-medium">내용</label>
           <textarea
             id="content"
             th:field="*{content}"
             rows="5"
             cols="40"
             maxlength="1000"
+            class="w-full rounded-[20px] border border-line bg-white p-4 focus:outline-2 focus:outline-point"
           ></textarea>
         </div>
-        <div>
-          <label for="score">점수</label><br />
-          <input id="score" type="number" min="1" max="5" th:field="*{score}" />
+        <div class="mt-4">
+          <label for="score" class="mb-2 block text-sm font-medium">점수</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex">
+              <button
+                type="button"
+                class="score-star h-11 w-9 cursor-pointer text-3xl leading-none text-point"
+                th:each="i : ${#numbers.sequence(1, 5)}"
+                th:data-score="${i}"
+                th:aria-label="|${i}점|"
+                th:text="${i <= reviewForm.score} ? '★' : '☆'"
+                onclick="ScoreStar__select(this)"
+              >
+                ★
+              </button>
+            </div>
+            <input
+              id="score"
+              type="number"
+              min="1"
+              max="5"
+              th:field="*{score}"
+              class="h-11 w-20 rounded-full border border-line bg-white px-4 focus:outline-2 focus:outline-point"
+              oninput="ScoreStar__render(this.value)"
+            />
+          </div>
         </div>
-        <div>
-          <button type="submit">등록</button>
+        <div class="mt-6">
+          <button type="submit" class="btn btn-primary w-full">등록</button>
         </div>
-        <div>[[${param.errorMsg}]]</div>
+        <div class="mt-4 text-sm text-red-600 empty:hidden">[[${param.errorMsg}]]</div>
       </form>
+
+      <script>
+        function ScoreStar__select(button) {
+          document.querySelector("#score").value = button.dataset.score;
+          ScoreStar__render(button.dataset.score);
+        }
+
+        function ScoreStar__render(score) {
+          document.querySelectorAll(".score-star").forEach((star) => {
+            star.textContent =
+              Number(star.dataset.score) <= Number(score) ? "★" : "☆";
+          });
+        }
+      </script>
     </section>
   </body>
 </html>

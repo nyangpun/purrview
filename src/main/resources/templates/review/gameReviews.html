@@ -8,21 +8,38 @@
     <title>리뷰 목록</title>
 </head>
 <body>
-<section>
-    <p th:if="${reviewPage == null}">아직 등록된 리뷰가 없습니다.</p>
-    <ul th:if="${reviewPage != null}">
+<section class="mx-auto w-full max-w-4xl px-4 py-8">
+    <h1 class="text-3xl wrap-anywhere" th:text="|${game.name} 리뷰|">게임 리뷰</h1>
+    <p th:if="${reviewPage == null or reviewPage.isEmpty()}" class="mt-6 text-ink-sub">아직 등록된 리뷰가 없습니다.</p>
+    <ul th:unless="${reviewPage == null or reviewPage.isEmpty()}" class="mt-6 card divide-y divide-line overflow-hidden border border-line">
         <li th:each="r : ${reviewPage.content}">
-            <a th:href="@{|/review/${r.id}|}" th:text="'[' + ${r.score} + '점] ' + ${r.content}">
-            [점수] 리뷰 내용
-          </a>
+            <a
+                    th:href="@{|/review/${r.id}|}"
+                    class="flex min-h-11 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4 px-5 py-3 hover:bg-point-light hover:text-point-dark"
+            >
+                <span
+                  class="shrink-0 text-point"
+                  role="img"
+                  th:aria-label="|5점 만점에 ${r.score}점|"
+                  ><span
+                    aria-hidden="true"
+                    th:each="i : ${#numbers.sequence(1, 5)}"
+                    th:text="${i <= r.score} ? '★' : '☆'"
+                    >★</span
+                  ></span
+                >
+                <span class="line-clamp-2 wrap-anywhere" th:text="${r.content}">리뷰 내용</span>
+            </a>
         </li>
 
     </ul>
-    <div>
-    <a th:href="@{/review/write(gameId=${game.id})}">리뷰작성</a>
+    <div class="mt-6 flex flex-wrap gap-2">
+        <a th:href="@{/review/list}" class="btn border-line bg-white text-point-dark hover:bg-point-light">목록으로 돌아가기</a>
+        <a th:href="@{/review/write(gameId=${game.id})}" class="btn btn-primary">리뷰작성</a>
     </div>
-    <div>
+    <div class="mt-6 flex items-center justify-center gap-2">
         <a th:if="${reviewPage.hasPrevious()}"
+           class="btn border-line bg-white text-point-dark hover:bg-point-light"
            th:href="@{|/review/game/${game.id}?page=${reviewPage.number}|}">
             이전
         </a>
@@ -32,11 +49,11 @@
         <span th:text="${reviewPage.totalPages}">1</span>
 
         <a th:if="${reviewPage.hasNext()}"
+           class="btn border-line bg-white text-point-dark hover:bg-point-light"
            th:href="@{|/review/game/${game.id}?page=${reviewPage.number + 2}|}">
             다음
         </a>
     </div>
-    <a th:href="@{/review/list}">목록으로 돌아가기</a>
 </section>
 </body>
 </html>

@@ -8,12 +8,21 @@
     <title>메인</title>
   </head>
   <body>
-    <section class="flex h-[calc(100vh-160px)] items-center justify-center">
-      <h1>메인 페이지 입니다.</h1>
+    <section class="mx-auto w-full max-w-4xl px-4 py-8">
+      <div class="rounded-[20px] border border-line bg-point-light px-6 py-12 text-center sm:py-16">
+        <h1 class="text-3xl text-point-dark sm:text-4xl">게임 이야기를 나누는 곳, Purrview</h1>
+        <p class="mt-3 text-ink-sub">
+          플레이한 게임의 리뷰를 남기고, 게시판에서 이야기를 나눠보세요.
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <a th:href="@{/review/list}" class="btn btn-primary">게임 리뷰 보기</a>
+          <a th:href="@{/board/list}" class="btn border-line bg-white text-point-dark hover:bg-point-light">커뮤니티 가기</a>
+        </div>
+      </div>
+      <div class="mt-4 text-sm text-red-600 empty:hidden">[[${param.errorMsg}]]</div>
       <script th:if="${adminJobMessage}" th:inline="javascript">
         alert([[${adminJobMessage}]]);
       </script>
     </section>
-    <div>[[${param.errorMsg}]]</div>
   </body>
 </html>
