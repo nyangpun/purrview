@@ -8,18 +8,20 @@
     <title>게시글</title>
   </head>
   <body>
-    <section>
-      <h2 th:text="${post.title}">게시글 제목</h2>
-      <p th:text="${post.content}">게시글 내용</p>
+    <section class="mx-auto w-full max-w-4xl px-4 py-8">
+      <h2 class="text-3xl wrap-anywhere" th:text="${post.title}">게시글 제목</h2>
+      <p class="mt-6 card border border-line p-6 whitespace-pre-line wrap-anywhere" th:text="${post.content}">게시글 내용</p>
 
-      <div th:if="${canModify}">
-        <a th:href="@{|/board/${post.boardId}/post/${post.id}/modify|}">수정</a>
-        <form th:action="@{|/board/${post.boardId}/post/${post.id}/delete|}" method="post">
-          <button type="submit">삭제</button>
-        </form>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <a th:href="@{|/board/${post.boardId}|}" class="btn border-line bg-white text-point-dark hover:bg-point-light">목록으로 돌아가기</a>
+
+        <div th:if="${canModify}" class="flex gap-2">
+          <a th:href="@{|/board/${post.boardId}/post/${post.id}/modify|}" class="btn btn-primary">수정</a>
+          <form th:action="@{|/board/${post.boardId}/post/${post.id}/delete|}" method="post">
+            <button type="submit" class="btn border-red-600 bg-white text-red-600 hover:bg-red-50">삭제</button>
+          </form>
+        </div>
       </div>
-
-      <a th:href="@{|/board/${post.boardId}|}">목록으로 돌아가기</a>
     </section>
   </body>
 </html>

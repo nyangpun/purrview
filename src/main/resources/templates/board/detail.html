@@ -8,18 +8,23 @@
     <title>게시판</title>
   </head>
   <body>
-    <section>
-      <h1 th:text="${board.title}">게시판 제목</h1>
-      <p th:if="${posts.isEmpty()}">아직 등록된 게시글이 없습니다.</p>
-      <ul>
+    <section class="mx-auto w-full max-w-4xl px-4 py-8">
+      <h1 class="text-3xl wrap-anywhere" th:text="${board.title}">게시판 제목</h1>
+      <p th:if="${posts.isEmpty()}" class="mt-6 text-ink-sub">아직 등록된 게시글이 없습니다.</p>
+      <ul th:unless="${posts.isEmpty()}" class="mt-6 card divide-y divide-line overflow-hidden border border-line">
         <li th:each="p : ${posts}">
-          <a th:href="@{|/board/${board.id}/post/${p.id}|}" th:text="${p.title}">게시글 제목</a>
+          <a
+            th:href="@{|/board/${board.id}/post/${p.id}|}"
+            th:text="${p.title}"
+            class="flex min-h-11 items-center px-5 py-3 wrap-anywhere hover:bg-point-light hover:text-point-dark"
+            >게시글 제목</a
+          >
         </li>
       </ul>
-      <div>
-        <a th:href="@{|/board/${board.id}/post/write|}">글쓰기</a>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <a th:href="@{/board/list}" class="btn border-line bg-white text-point-dark hover:bg-point-light">목록으로 돌아가기</a>
+        <a th:href="@{|/board/${board.id}/post/write|}" class="btn btn-primary">글쓰기</a>
       </div>
-      <a th:href="@{/board/list}">목록으로 돌아가기</a>
     </section>
   </body>
 </html>

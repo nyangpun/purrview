@@ -8,22 +8,27 @@
     <title>게시판 만들기</title>
   </head>
   <body>
-    <section>
-      <h1>게시판 만들기</h1>
+    <section class="mx-auto w-full max-w-2xl px-4 py-8">
+      <h1 class="text-3xl">게시판 만들기</h1>
 
-      <form th:action="@{/board/new}" th:object="${boardForm}" method="post">
+      <form
+        th:action="@{/board/new}"
+        th:object="${boardForm}"
+        method="post"
+        class="mt-6 card border border-line p-6"
+      >
         <div>
-          <label for="gameId">게임 ID</label><br />
-          <input id="gameId" type="number" th:field="*{gameId}" />
+          <label for="gameId" class="mb-2 block text-sm font-medium">게임 ID</label>
+          <input id="gameId" type="number" th:field="*{gameId}" class="h-11 w-full rounded-full border border-line bg-white px-4 focus:outline-2 focus:outline-point" />
         </div>
-        <div>
-          <label for="title">게시판 제목</label><br />
-          <input id="title" type="text" th:field="*{title}" maxlength="255" />
+        <div class="mt-4">
+          <label for="title" class="mb-2 block text-sm font-medium">게시판 제목</label>
+          <input id="title" type="text" th:field="*{title}" maxlength="255" class="h-11 w-full rounded-full border border-line bg-white px-4 focus:outline-2 focus:outline-point" />
         </div>
-        <div>
-          <button type="submit">만들기</button>
+        <div class="mt-6">
+          <button type="submit" class="btn btn-primary w-full">만들기</button>
         </div>
-        <div>[[${param.errorMsg}]]</div>
+        <div class="mt-4 text-sm text-red-600 empty:hidden">[[${param.errorMsg}]]</div>
       </form>
     </section>
   </body>

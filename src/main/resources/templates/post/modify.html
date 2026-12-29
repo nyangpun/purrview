@@ -8,26 +8,27 @@
     <title>글 수정</title>
   </head>
   <body>
-    <section>
-      <h1>글 수정</h1>
+    <section class="mx-auto w-full max-w-2xl px-4 py-8">
+      <h1 class="text-3xl">글 수정</h1>
 
       <form
         th:action="@{|/board/${boardId}/post/${postId}/modify|}"
         th:object="${postForm}"
         method="post"
+        class="mt-6 card border border-line p-6"
       >
         <div>
-          <label for="title">제목</label><br />
-          <input id="title" type="text" th:field="*{title}" maxlength="255" />
+          <label for="title" class="mb-2 block text-sm font-medium">제목</label>
+          <input id="title" type="text" th:field="*{title}" maxlength="255" class="h-11 w-full rounded-full border border-line bg-white px-4 focus:outline-2 focus:outline-point" />
         </div>
-        <div>
-          <label for="content">내용</label><br />
-          <textarea id="content" th:field="*{content}" rows="10" cols="40" maxlength="2000"></textarea>
+        <div class="mt-4">
+          <label for="content" class="mb-2 block text-sm font-medium">내용</label>
+          <textarea id="content" th:field="*{content}" rows="10" cols="40" maxlength="2000" class="w-full rounded-[20px] border border-line bg-white p-4 focus:outline-2 focus:outline-point"></textarea>
         </div>
-        <div>
-          <button type="submit">수정</button>
+        <div class="mt-6">
+          <button type="submit" class="btn btn-primary w-full">수정</button>
         </div>
-        <div>[[${param.errorMsg}]]</div>
+        <div class="mt-4 text-sm text-red-600 empty:hidden">[[${param.errorMsg}]]</div>
       </form>
     </section>
   </body>
