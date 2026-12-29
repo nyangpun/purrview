@@ -60,26 +60,26 @@
       <div>
         <a th:href="@{/member/verify/resend}">인증 메일을 못 받으셨나요?</a>
       </div>
+
+      <script>
+        function LoginForm__submit(form) {
+          form.email.value = form.email.value.trim();
+          if (form.email.value.length === 0) {
+            alert("이메일을 입력해주세요.");
+            form.email.focus();
+            return;
+          }
+
+          form.password.value = form.password.value.trim();
+          if (form.password.value.length === 0) {
+            alert("비밀번호를 입력해주세요.");
+            form.password.focus();
+            return;
+          }
+
+          form.submit();
+        }
+      </script>
     </section>
-
-    <script>
-      function LoginForm__submit(form) {
-        form.email.value = form.email.value.trim();
-        if (form.email.value.length === 0) {
-          alert("이메일을 입력해주세요.");
-          form.email.focus();
-          return;
-        }
-
-        form.password.value = form.password.value.trim();
-        if (form.password.value.length === 0) {
-          alert("비밀번호를 입력해주세요.");
-          form.password.focus();
-          return;
-        }
-
-        form.submit();
-      }
-    </script>
   </body>
 </html>
