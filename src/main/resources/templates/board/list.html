@@ -8,16 +8,21 @@
     <title>게시판 목록</title>
   </head>
   <body>
-    <section>
-      <h1>게시판 목록</h1>
-      <p th:if="${boards.isEmpty()}">아직 등록된 게시판이 없습니다.</p>
-      <ul>
+    <section class="mx-auto w-full max-w-4xl px-4 py-8">
+      <h1 class="text-3xl">게시판 목록</h1>
+      <p th:if="${boards.isEmpty()}" class="mt-6 text-ink-sub">아직 등록된 게시판이 없습니다.</p>
+      <ul th:unless="${boards.isEmpty()}" class="mt-6 card divide-y divide-line overflow-hidden border border-line">
         <li th:each="b : ${boards}">
-          <a th:href="@{|/board/${b.id}|}" th:text="${b.title}">게시판 제목</a>
+          <a
+            th:href="@{|/board/${b.id}|}"
+            th:text="${b.title}"
+            class="flex min-h-11 items-center px-5 py-3 break-words hover:bg-point-light hover:text-point-dark"
+            >게시판 제목</a
+          >
         </li>
       </ul>
-      <div sec:authorize="hasRole('ADMIN')">
-        <a th:href="@{/board/new}">게시판 만들기</a>
+      <div sec:authorize="hasRole('ADMIN')" class="mt-6">
+        <a th:href="@{/board/new}" class="btn btn-primary">게시판 만들기</a>
       </div>
     </section>
   </body>

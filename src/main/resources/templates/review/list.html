@@ -8,24 +8,33 @@
     <title>게임 목록</title>
   </head>
   <body>
-    <section>
-      <h1>리뷰 목록</h1>
-      <p>이 페이지는 게임 목록을 표시합니다.</p>
-      <form th:action="@{/review/list}" method="get">
-        <select name="searchType">
+    <section class="mx-auto w-full max-w-4xl px-4 py-8">
+      <h1 class="text-3xl">리뷰 목록</h1>
+      <p class="mt-1 text-ink-sub">이 페이지는 게임 목록을 표시합니다.</p>
+      <form th:action="@{/review/list}" method="get" class="mt-6 flex gap-2">
+        <select name="searchType" aria-label="검색 기준" class="h-11 rounded-full border border-line bg-white px-4 focus:outline-2 focus:outline-point">
           <option value="title" th:selected="${searchType == null or searchType == 'title'}">제목</option>
           <option value="tag" th:selected="${searchType == 'tag'}">태그</option>
           <option value="developer" th:selected="${searchType == 'developer'}">개발사</option>
           <option value="publisher" th:selected="${searchType == 'publisher'}">유통사</option>
         </select>
-        <input type="text" name="keyword" th:value="${keyword}" />
-        <button type="submit">검색</button>
+        <input
+          type="text"
+          name="keyword"
+          th:value="${keyword}"
+          aria-label="검색어"
+          class="min-w-0 flex-1 h-11 rounded-full border border-line bg-white px-4 focus:outline-2 focus:outline-point"
+        />
+        <button type="submit" class="btn btn-primary">검색</button>
       </form>
-      <div th:if="${recentSearches != null and !recentSearches.isEmpty()}">
-        <span>최근 검색어</span>
-        <ul>
+      <div th:if="${recentSearches != null and !recentSearches.isEmpty()}" class="mt-4">
+        <span class="text-sm text-ink-sub">최근 검색어</span>
+        <ul class="mt-2 flex flex-wrap gap-2">
           <li th:each="r : ${recentSearches}">
-            <a th:href="@{/review/list(searchType=${r.searchType},keyword=${r.keyword})}">
+            <a
+              th:href="@{/review/list(searchType=${r.searchType},keyword=${r.keyword})}"
+              class="flex min-h-11 items-center gap-1 rounded-full bg-point-light px-4 text-sm text-point-dark hover:bg-point hover:text-white"
+            >
               <span th:switch="${r.searchType}">
                 <span th:case="'tag'">[태그]</span>
                 <span th:case="'developer'">[개발사]</span>
@@ -37,17 +46,19 @@
           </li>
         </ul>
       </div>
-      <ul>
+      <ul th:unless="${gamePage.content.isEmpty()}" class="mt-6 card divide-y divide-line overflow-hidden border border-line">
         <li th:each="g : ${gamePage.content}">
           <a
             th:href="@{|/review/game/${g.id}|}"
             th:text="${g.name}"
+            class="flex min-h-11 items-center px-5 py-3 break-words hover:bg-point-light hover:text-point-dark"
           >게임 이름</a
           >
         </li>
       </ul>
-      <div>
+      <div class="mt-6 flex items-center justify-center gap-2">
         <a th:if="${gamePage.hasPrevious()}"
+           class="btn border-line bg-white text-point-dark hover:bg-point-light"
            th:href="@{/review/list(page=${gamePage.number},searchType=${searchType},keyword=${keyword})}">
           이전
         </a>
@@ -57,6 +68,7 @@
         <span th:text="${gamePage.totalPages}">1</span>
 
         <a th:if="${gamePage.hasNext()}"
+           class="btn border-line bg-white text-point-dark hover:bg-point-light"
            th:href="@{/review/list(page=${gamePage.number + 2},searchType=${searchType},keyword=${keyword})}">
           다음
         </a>
