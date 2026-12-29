@@ -1,6 +1,7 @@
 <!doctype html>
 <html
   lang="ko"
+  data-theme="light"
   xmlns:th="http://www.thymeleaf.org"
   th:fragment="layout(title, content)"
 >
@@ -19,11 +20,52 @@
       type="text/css"
     />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-point: #0f766e;
+        --color-point-dark: #115e59;
+        --color-point-light: #e3f4f1;
+        --color-line: #dcebe8;
+        --color-page: #f6fbfa;
+        --color-ink: #2b211c;
+        --color-ink-sub: #6b5a4e;
+        --font-title: "Jua", sans-serif;
+        --font-body: "Noto Sans KR", sans-serif;
+      }
+
+      :root {
+        --color-primary: #0f766e;
+        --color-primary-content: #fff;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-title);
+        font-weight: 400;
+      }
+
+      .card {
+        border-radius: 20px;
+        background-color: #fff;
+      }
+
+      .btn {
+        min-height: 44px;
+        border-radius: 9999px;
+      }
+    </style>
 
     <!-- 추가적인 head 콘텐츠는 여기에 삽입될 수 있습니다 -->
     <th:block th:replace="~{fragments/header :: head-extras}"></th:block>
   </head>
-  <body class="flex flex-col min-h-screen">
+  <body class="flex flex-col min-h-screen bg-page text-ink font-body">
     <header th:replace="~{fragments/header :: headerFragment}"></header>
 
     <main class="flex-1">

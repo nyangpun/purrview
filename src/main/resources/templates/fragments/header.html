@@ -7,36 +7,109 @@
   </head>
   <body>
     <header
-      class="navbar border-b border-gray-200"
+      class="navbar border-b border-line bg-white"
       th:fragment="headerFragment"
     >
-      <div class="container mx-auto h-[80px] flex justify-between">
-        <div class="logo-box">
-          <a th:href="@{/}" class="flex h-full items-center text-2xl font-bold"
-            >사이트 로고</a
+      <div class="container mx-auto flex flex-wrap items-center justify-between">
+        <div class="logo-box h-[80px]">
+          <a th:href="@{/}" class="flex h-full min-h-11 items-center gap-2 font-title text-2xl text-point"
           >
+            <svg
+              class="h-10 w-10"
+              viewBox="0 0 48 48"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 6l10 7a20 20 0 0 1 12 0l10-7v20c0 9-7 16-16 16S8 35 8 26z"
+                fill="#0F766E"
+              />
+              <circle cx="17.5" cy="25" r="2.5" fill="#fff" />
+              <circle cx="30.5" cy="25" r="2.5" fill="#fff" />
+              <path d="M22 30h4l-2 2.5z" fill="#fff" />
+              <path
+                d="M24 32.5c0 3-4 3.5-5 1.5M24 32.5c0 3 4 3.5 5 1.5"
+                stroke="#fff"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+            Purrview
+          </a>
         </div>
-        <nav class="menu-box">
-          <ul class="flex h-full gap-4 items-center">
+        <button
+          type="button"
+          class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-point hover:bg-point-light lg:hidden"
+          aria-label="메뉴"
+          aria-controls="header-menu"
+          aria-expanded="false"
+          onclick="HeaderMenu__toggle(this)"
+        >
+          <svg
+            class="h-6 w-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <nav id="header-menu" class="menu-box hidden w-full pb-2 lg:block lg:w-auto lg:pb-0">
+          <ul class="flex flex-col gap-1 lg:flex-row lg:items-center">
             <li>
-              <a th:href="@{/board/list}">커뮤니티</a>
+              <a
+                th:href="@{/board/list}"
+                class="flex min-h-11 items-center rounded-full px-3 hover:bg-point-light hover:text-point-dark"
+                >커뮤니티</a
+              >
             </li>
             <li>
-              <a th:href="@{/review/list}">리뷰</a>
+              <a
+                th:href="@{/review/list}"
+                class="flex min-h-11 items-center rounded-full px-3 hover:bg-point-light hover:text-point-dark"
+                >리뷰</a
+              >
             </li>
             <li sec:authorize="isAnonymous()">
-              <a th:href="@{/member/join}">회원가입</a>
+              <a
+                th:href="@{/member/join}"
+                class="flex min-h-11 items-center rounded-full px-3 hover:bg-point-light hover:text-point-dark"
+                >회원가입</a
+              >
             </li>
             <li sec:authorize="isAnonymous()">
-              <a th:href="@{/member/login}">로그인</a>
+              <a
+                th:href="@{/member/login}"
+                class="flex min-h-11 items-center rounded-full px-3 hover:bg-point-light hover:text-point-dark"
+                >로그인</a
+              >
             </li>
             <li sec:authorize="isAuthenticated()">
               <form th:action="@{/member/logout}" method="post">
-                <button type="submit" class="cursor-pointer">로그아웃</button>
+                <button
+                  type="submit"
+                  class="flex w-full min-h-11 items-center rounded-full px-3 hover:bg-point-light hover:text-point-dark cursor-pointer"
+                >
+                  로그아웃
+                </button>
               </form>
             </li>
             <li sec:authorize="isAuthenticated()">
-              <a th:href="@{/member/profile}">마이페이지</a>
+              <a
+                th:href="@{/member/profile}"
+                class="flex min-h-11 items-center rounded-full px-3 hover:bg-point-light hover:text-point-dark"
+                >마이페이지</a
+              >
+            </li>
+            <li>
+              <a
+                href="http://localhost:3000"
+                class="flex min-h-11 items-center rounded-full bg-point-light px-3 text-point-dark lg:px-4 hover:bg-point hover:text-white"
+                >PounceDrop 굿즈 →</a
+              >
             </li>
             <li sec:authorize="hasRole('ADMIN')">
               <form
@@ -45,7 +118,12 @@
                 class="admin-job-form"
                 onsubmit="return AdminJobForm__submit(this, '게임 동기화를 실행하시겠습니까?\n시간이 오래 걸릴 수 있습니다.');"
               >
-                <button type="submit" class="cursor-pointer">게임 동기화</button>
+                <button
+                  type="submit"
+                  class="flex w-full min-h-11 items-center rounded-full px-3 hover:bg-point-light hover:text-point-dark cursor-pointer"
+                >
+                  게임 동기화
+                </button>
               </form>
             </li>
             <li sec:authorize="hasRole('ADMIN')">
@@ -55,12 +133,25 @@
                 class="admin-job-form"
                 onsubmit="return AdminJobForm__submit(this, '태그 채우기를 실행하시겠습니까?\n시간이 오래 걸릴 수 있습니다.');"
               >
-                <button type="submit" class="cursor-pointer">태그 채우기</button>
+                <button
+                  type="submit"
+                  class="flex w-full min-h-11 items-center rounded-full px-3 hover:bg-point-light hover:text-point-dark cursor-pointer"
+                >
+                  태그 채우기
+                </button>
               </form>
             </li>
           </ul>
         </nav>
       </div>
+      <script>
+        function HeaderMenu__toggle(button) {
+          const isHidden = document
+            .querySelector("#header-menu")
+            .classList.toggle("hidden");
+          button.setAttribute("aria-expanded", String(!isHidden));
+        }
+      </script>
       <script sec:authorize="hasRole('ADMIN')">
         function AdminJobForm__submit(form, message) {
           if (!confirm(message)) {
